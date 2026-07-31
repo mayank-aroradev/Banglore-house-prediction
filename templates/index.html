@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>House price predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  </head>
+  <body class="bg-dark">
+    <div class="container">
+        <div class="row">
+            <div class="card" style="width: 100%; height:100%; margin-top:50%; margin-bottom:50%">
+                <div class=""card-header>
+                    <h1>HOUSE PRICE PREDICTOR</h1>
+                </div>
+                <div class="card-body">
+                    <!-- Replace your current <form> tag with this exact line -->
+                    <form action="/predict" method="POST" onsubmit="event.preventDefault();  send_data();">
+
+                        <div class ='row'>
+                            <div class="col-md-6 form-group" style="text-align: center;">
+                                <label><b>Select Location</b></label>
+                                <select class=" selectpicker form-control" name="location" required>
+                                    <option value="">Select Location</option>
+                                    {% for location in locations %}
+                                        <option value="{{ location }}">{{ location }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 form-group" style="text-align: center;">
+                                <label><b>Enter BHK</b></label>
+                                <input type="number" class="form-control" id="bhk" name="bhk" min="1" placeholder="Enter BHK" required>
+
+                            </div>
+                            <div class="col-md-6 form-group" style="text-align: center;">
+                                <label><b>Enter Number of bathrooms</b></label>
+                                <input type="number" class="form-control" id="bath" name="bath" min="1" placeholder="Enter Number of bathrooms" required>
+                                
+                            </div>
+                            <div class="col-md-6 form-group" style="text-align: center;">
+                                <label><b>Enter square feet </b></label>
+                                <input type="number" class="form-control" id="total_sqft" name="total_sqft" min="1" placeholder="Enter square feet" required>
+                                
+                            </div>
+                            <div class="col-md-12 form-group" style="text-align: center; margin-top: 20px;">
+                                <button type="submit" class="btn btn-primary">Predict Price</button>
+
+
+                        </div>
+                    </form>
+                    <br>
+                    <div class="col-md-12 form-group" style="text-align: center; margin-top: 20px;">
+                        <h3 id="prediction" class="text-success text-center mt-3"></h3>
+
+                </div>
+            </div>
+
+        </div>
+        
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script>
+    function send_data() {
+        // Find the form asset cleanly
+        var form = document.querySelector('form'); 
+        var fd = new FormData(form);
+        var xhr = new XMLHttpRequest();
+        
+        // Open the communication channel to your Flask backend
+        xhr.open('POST', '/predict', true);
+        
+        // Show immediate visual feedback to the user
+        document.getElementById("prediction").innerHTML = "Waiting for prediction...";
+        
+        // Handle the incoming server data stream
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+                if (xhr.status === 200) {
+                    // Update the DOM dynamically with the clean response string
+                    document.getElementById("prediction").innerHTML = "Prediction: " + xhr.responseText;
+                } else {
+                    // Display error codes if the server crashes (e.g. 500, 404, 400)
+                    document.getElementById("prediction").innerHTML = "Error code: " + xhr.status;
+                }
+            }
+        };
+        
+        // Dispatch the form payload
+        xhr.send(fd);
+    }
+</script>
+
+
+    </body>
+</html>
